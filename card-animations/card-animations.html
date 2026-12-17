@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Card Animations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
    CARD ANIMATION PROTOTYPE
@@ -1031,6 +1034,428 @@ body{
 }
 
 /* ============================================================
+   SCENE 5 — Relay: push notification -> agent chat
+
+   Styled off the Relay iPhone app (~/Desktop/relay/ios). At rest it
+   is iOS's dark-mode banner, worded as the relay sends it. Open, it
+   is the app's agent view (example.png): a glass back chip and the
+   chat's name centred, the more chip, the agent's reply set like a
+   document (ReplyText: Inter 17 on 25pt lines in #303030, a 22pt
+   heading, bullets with bold lead-ins) ending on a question, and the
+   Respond bar, where the answer gets typed. App points are drawn at 1.6x.
+
+   The card hangs off a centre line at y=600, like the setup guide,
+   so it opens toward both edges. Contents are pinned to its top and
+   revealed by height; the open height is measured (--open-h).
+   ============================================================ */
+
+.board5{
+  --r-ink:    #141414;
+  --r-body:   #303030;
+  --r-quiet:  #686B6A;
+  --r-stroke: #DADADA;
+  --r-fill:   #F5F5F5;
+  --r-pill:   #F2F2F2;
+  --r-dark:   #1F1F1F;
+  --r-btn:    #F0F0F0;
+  font-family:"Inter",-apple-system,"SF Pro Text",system-ui,sans-serif;
+  color:var(--r-ink);
+}
+
+.notif-line{
+  position:absolute;
+  left:36px;                /* (900 - 828) / 2 */
+  top:600px;
+  width:828px;              /* 720 + 15% */
+  height:0;
+  display:flex;
+  align-items:center;
+  transform:scale(.95625);  /* 1.25 x .85 x .9, about the centre line */
+  transform-origin:50% 0;
+}
+.notif{
+  position:relative;
+  flex:0 0 828px;
+  width:828px;
+  height:136px;
+  background:#FFFFFF;
+  border-radius:35.23px;    /* 16px on screen: 16 / (.475 x .95625) */
+  overflow:hidden;
+  isolation:isolate;        /* the dark layer stays under the content */
+  box-shadow:
+    inset 0 0 0 1.75px rgba(0,0,0,0.06),
+    0 16px 8px rgba(12,12,13,0.1),
+    0 4px 2px rgba(12,12,13,0.05);
+}
+.notif[data-state="expanded"]{ height:var(--open-h, 900px); }
+
+/* The banner's dark-mode surface, over the white chat surface; it
+   fades as the card opens, so the banner becomes the agent view. */
+.notif::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  border-radius:inherit;
+  background:#1E1E1F;
+  /* iOS dark-mode banner edge: a light hairline (white at 4%), drawn
+     2.2px here so it renders at ~1px on the 960 card */
+  box-shadow:inset 0 0 0 2.2px rgba(255,255,255,0.04);
+}
+
+/* --- the push: iOS banner type, the app's own icon --- */
+.banner{
+  position:absolute;
+  left:0;
+  right:0;
+  top:0;
+  height:136px;
+  font-family:-apple-system,"SF Pro Text",BlinkMacSystemFont,system-ui,sans-serif;
+  color:#FFFFFF;
+  pointer-events:none;
+}
+.notif-icon{
+  position:absolute;
+  left:32px;
+  top:32px;
+  width:72px;
+  height:72px;
+  border-radius:16px;
+  overflow:hidden;
+}
+.notif-icon svg{ position:absolute; inset:0; display:block; }
+.notif-title{
+  position:absolute;
+  left:124px;
+  top:32px;
+  font-size:26px;
+  line-height:34px;
+  font-weight:600;
+  letter-spacing:-0.3px;
+  white-space:nowrap;
+}
+.notif-time{
+  position:absolute;
+  right:32px;
+  top:32px;
+  font-size:22px;
+  line-height:34px;
+  color:rgba(235,235,245,0.6);
+  white-space:nowrap;
+}
+.notif-preview{
+  position:absolute;
+  left:124px;
+  right:32px;
+  top:68px;
+  font-size:26px;
+  line-height:34px;
+  letter-spacing:-0.3px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* --- the agent view --- */
+.chat{
+  position:absolute;
+  left:32px;
+  right:32px;
+  top:28.8px;
+  display:flex;
+  flex-direction:column;
+}
+.chat > *{ transform-origin:50% 0; }
+
+/* header: glass back chip left, the name centred, the more chip right */
+.chat-head{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:38.4px;
+}
+.glass{
+  height:64px;
+  border-radius:999px;
+  background:rgba(247,247,247,0.6);
+  box-shadow:
+    inset 0 0 0 1.6px var(--r-stroke),
+    -6.4px 0 12.8px rgba(0,0,0,0.05),
+    0 -6.4px 12.8px rgba(0,0,0,0.05);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+}
+.glass.round{ width:64px; }
+
+.glass svg{ display:block; }
+.chat-name{               /* centred on the card, as in the app */
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  font-size:28.8px;          /* Inter Medium 18 */
+  line-height:36px;
+  font-weight:500;
+  letter-spacing:-0.576px;
+  color:#181818;
+  white-space:nowrap;
+}
+
+/* the reply, as ReplyText lays it out */
+.reply-doc{ color:var(--r-body); }
+.reply-doc h3{
+  margin:0 0 19.2px;
+  font-size:35.2px;          /* Inter Medium 22 */
+  line-height:44px;
+  font-weight:500;
+  letter-spacing:-0.704px;
+  color:var(--r-ink);
+}
+.reply-doc ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9.6px; }
+.reply-doc li{
+  display:flex;
+  font-size:27.2px;          /* Inter 17 on 25pt lines */
+  line-height:40px;
+  letter-spacing:-0.272px;
+}
+.reply-doc li::before{
+  content:'•';
+  flex:0 0 40px;
+  text-align:center;
+  font-size:22.4px;
+}
+.reply-doc b{ font-weight:500; color:var(--r-ink); }
+.reply-doc p:first-child{ margin-top:0; }
+.reply-doc p + h3{ margin-top:32px; }   /* headings get air above them */
+.reply-doc p{
+  margin:19.2px 0 0;
+  font-size:27.2px;
+  line-height:40px;
+  letter-spacing:-0.272px;
+}
+.reply-doc code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:23px;
+  padding:1px 6px;
+  border-radius:8px;
+  background:var(--r-fill);
+  color:var(--r-ink);
+}
+
+/* The thread scrolls like the app's: it is a window onto the reply,
+   your bubble and the Thinking line. At first the window shows the
+   reply with 48px under it; on send it slides up so the newest line
+   sits that same 48px above the composer. --thread-h and --scroll
+   are measured in JS. */
+.thread{
+  position:relative;
+  height:var(--thread-h, auto);
+  overflow:hidden;
+}
+.thread::before{                  /* the app's header blur, as a fade at the top */
+  content:'';
+  position:absolute;
+  left:0; right:0; top:0;
+  height:64px;
+  z-index:1;
+  background:linear-gradient(#FFFFFF, rgba(255,255,255,0));
+  opacity:0;
+  transition:opacity calc(300ms * var(--k)) var(--e-sheet);
+}
+.notif.sent .thread::before{ opacity:1; }
+.thread-in{
+  display:flex;
+  flex-direction:column;
+  transform:translateY(0);
+  transition:transform calc(300ms * var(--k)) var(--e-sheet);
+}
+.notif.sent .thread-in{ transform:translateY(var(--scroll, 0px)); }
+
+.sent-msg{                        /* MessageRow bubble: white, 18pt corners */
+  align-self:flex-end;
+  margin-top:64px;                /* the app's 64pt between turns, tightened for the card */
+  padding:16px 22.4px;
+  border-radius:28.8px;
+  background:#FFFFFF;
+  box-shadow:inset 0 0 0 1.6px var(--r-stroke);
+  font-size:27.2px;
+  line-height:40px;
+  letter-spacing:-0.272px;
+  opacity:0;
+  transform:translateY(12.8px);
+  transition:
+    opacity   calc(200ms * var(--k)) var(--e-out),
+    transform calc(200ms * var(--k)) var(--e-out);
+}
+.notif.sent .sent-msg{ opacity:1; transform:translateY(0); }
+
+.thinking{                        /* ThinkingLine: brain + "Thinking", 17pt grey, a white glint */
+  margin-top:44.8px;
+  display:flex;
+  align-items:center;
+  gap:12.8px;
+  font-size:27.2px;
+  line-height:40px;
+  letter-spacing:-0.272px;
+  opacity:0;
+  transition:opacity calc(200ms * var(--k)) var(--e-out);
+}
+.thinking svg{ display:block; flex:0 0 auto; }
+.thinking-text{
+  color:transparent;
+  background:linear-gradient(90deg, #686B6A 0%, #686B6A 35%, #FFFFFF 50%, #686B6A 65%, #686B6A 100%);
+  background-size:300% 100%;
+  background-position:100% 0;
+  -webkit-background-clip:text;
+  background-clip:text;
+}
+.notif.thinking-on .thinking{ opacity:1; }
+.notif.thinking-on .thinking-text{ animation:glint calc(1400ms * var(--k)) linear infinite; }
+@keyframes glint{ from{ background-position:100% 0; } to{ background-position:0 0; } }
+
+/* send: the button dips as it is tapped */
+.respond-send{ transition:transform calc(120ms * var(--k)) var(--e-out); }
+.respond.pressed .respond-send{ transform:scale(.88); }
+
+.respond{                       /* the open composer: 32pt corners, field on top, controls under */
+  border-radius:51.2px;            /* the 48px above it lives in the thread */
+  background:rgba(255,255,255,0.85);
+  box-shadow:
+    inset 0 0 0 1.6px var(--r-stroke),
+    -6.4px 0 12.8px rgba(0,0,0,0.06),
+    0 -6.4px 12.8px rgba(0,0,0,0.06);
+  display:flex;
+  flex-direction:column;
+  gap:12.8px;
+  padding:28.8px 12.8px 12.8px;   /* field 18pt down; the row 8pt from the edges */
+  font-size:27.2px;               /* Inter 17 when open */
+  letter-spacing:-0.272px;
+  color:rgba(20,20,20,0.5);
+}
+.respond-row{ display:flex; align-items:center; gap:12.8px; }
+.model-pill{                      /* ModelPicker: 36pt grey capsule, name + chevron */
+  height:57.6px;
+  padding:0 22.4px;
+  margin-right:auto;
+  border-radius:999px;
+  background:var(--r-btn);
+  display:flex;
+  align-items:center;
+  gap:9.6px;
+  font-size:24px;
+  font-weight:500;
+  letter-spacing:-0.24px;
+  color:var(--r-ink);
+}
+.model-pill svg{ display:block; }
+.respond-btn{
+  width:57.6px;
+  height:57.6px;
+  border-radius:999px;
+  background:var(--r-btn);
+  flex:0 0 auto;
+}
+
+.respond-btn svg{ display:block; width:100%; height:100%; }
+
+/* typing into the composer, as in Claude mobile: text and a caret; under
+   it the model pill bottom left, and on the right a chat icon in a grey
+   circle, then a black send button, all on one row */
+.respond-field{ position:relative; display:flex; align-items:center; min-width:0; height:40px; padding-left:12.8px; }
+.respond-text{ color:var(--r-ink); white-space:pre; }
+.respond-ph{ position:absolute; left:12.8px; top:50%; transform:translateY(-50%); }
+.respond.has-text .respond-ph{ display:none; }
+.caret{
+  width:2.4px;
+  height:32px;
+  margin-left:1.6px;
+  border-radius:2px;
+  background:var(--r-ink);
+  opacity:0;
+}
+.respond.typing .caret{ opacity:1; animation:caret-blink 1s steps(1) infinite; }
+.respond.typing .respond-ph{ left:17.8px; }   /* the caret sits before the placeholder */
+@keyframes caret-blink{ 50%{ opacity:0; } }
+
+/* send: a black circle with a white up arrow */
+.respond-send{ width:57.6px; height:57.6px; flex:0 0 auto; border-radius:999px; background:var(--r-dark); }
+.respond-send svg{ display:block; width:100%; height:100%; }
+
+/* ?still (the mobile card): the chat laid out 15% narrower, then zoomed
+   back to the same width, so its text reads 15% larger. 828 / 1.15 = 720. */
+html.still .notif-line{ left:90px; width:720px; }
+html.still .notif{ flex-basis:720px; width:720px; }
+
+/* ============================================================
+   SCENE 5 MOTION — the setup guide's choreography, mirrored
+
+   Expand (banner -> agent view), 300ms:
+     0ms    the banner's text and icon drop out (fast, 90ms)
+     30ms   card height grows to the thread on the sheet curve (270ms),
+            the dark surface fading away with it
+     100ms  header, reply and the Respond bar arrive top-down (20ms apart)
+     then   the answer is typed into the bar, ~38ms a letter
+
+   Collapse (agent view -> banner), 300ms:
+     0ms    the view fades + lifts, bottom-up (18ms apart)
+     40ms   card height back to the banner (260ms), dark returning
+     120ms  the banner resolves back in
+   ============================================================ */
+
+/* ---- collapsing (also the resting state) ---- */
+.notif[data-state="collapsed"]{
+  transition: height calc(260ms * var(--k)) var(--e-sheet) calc(40ms * var(--k));
+}
+.notif[data-state="collapsed"]::before{
+  opacity:1;
+  transition: opacity calc(260ms * var(--k)) var(--e-sheet) calc(40ms * var(--k));
+}
+.notif[data-state="collapsed"] .stagger{
+  opacity:0;
+  transform:translateY(-4px) scale(.98);
+  transition:
+    opacity   calc(100ms * var(--k)) var(--e-in) calc(var(--rev) * 18ms * var(--k)),
+    transform calc(100ms * var(--k)) var(--e-in) calc(var(--rev) * 18ms * var(--k));
+}
+.notif[data-state="collapsed"] .banner{
+  opacity:1;
+  transform:translateY(0);
+  transition:
+    opacity   calc(180ms * var(--k)) var(--e-out) calc(120ms * var(--k)),
+    transform calc(180ms * var(--k)) var(--e-out) calc(120ms * var(--k));
+}
+
+/* ---- expanding ---- */
+.notif[data-state="expanded"]{
+  transition: height calc(270ms * var(--k)) var(--e-sheet) calc(30ms * var(--k));
+}
+.notif[data-state="expanded"]::before{
+  opacity:0;
+  transition: opacity calc(270ms * var(--k)) var(--e-sheet) calc(30ms * var(--k));
+}
+.notif[data-state="expanded"] .stagger{
+  opacity:1;
+  transform:translateY(0) scale(1);
+  transition:
+    opacity   calc(170ms * var(--k)) var(--e-out) calc((100ms + var(--i) * 20ms) * var(--k)),
+    transform calc(170ms * var(--k)) var(--e-out) calc((100ms + var(--i) * 20ms) * var(--k));
+}
+.notif[data-state="expanded"] .banner{
+  opacity:0;
+  transform:translateY(4px);
+  transition:
+    opacity   calc(90ms * var(--k)) var(--e-in) 0ms,
+    transform calc(90ms * var(--k)) var(--e-in) 0ms;
+}
+
+.notif.no-anim,
+.notif.no-anim *,
+.notif.no-anim::before{ transition:none !important; }
+
+/* ============================================================
    PLACEHOLDER SCENES
    ============================================================ */
 /* An unbuilt scene still fills the whole artboard, so switching scenes
@@ -1645,6 +2070,58 @@ html.embed .chrome, html.embed .hint{ display:none !important; }
       </div>
     </div>
 
+    <!-- ============ SCENE 5 ============ -->
+    <div class="scene" data-scene="5">
+      <div class="artboard board5">
+        <div class="notif-line">
+          <div class="notif" id="notif" data-state="collapsed">
+
+            <div class="banner">
+              <div class="notif-icon"><svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"><rect width="1024" height="1024" fill="#0E0F11"/><path d="M272 370L412 250H752L662 370H392V775L272 737Z" fill="#FFFFFF"/></svg></div>
+              <div class="notif-title">Agent needs your attention</div>
+              <div class="notif-time">now</div>
+              <div class="notif-preview">Allow Claude to install react-datepicker</div>
+            </div>
+
+            <div class="chat" id="chat">
+              <div class="chat-head stagger" style="--i:0; --rev:2">
+                <span class="glass round"><svg width="12.8" height="22.4" viewBox="24 13 8 14" fill="none"><path d="M25.8936 19.9782L31.7699 14.2962C32.0767 13.9995 32.0767 13.5189 31.7699 13.2224C31.4634 12.9259 30.9657 12.9259 30.6595 13.2224L24.23 19.4393C23.9242 19.735 23.9232 20.2144 24.2279 20.5111L30.6573 26.7754C30.8106 26.925 31.0129 27 31.2147 27C31.4147 27 31.6146 26.9265 31.7677 26.7796C32.0755 26.4842 32.0775 26.0034 31.7718 25.7059L25.8936 19.9782Z" fill="#0E0E10"/></svg></span>
+                <span class="chat-name">Booking form</span>
+                <span class="glass round more"><svg width="25.6" height="6.4" viewBox="20 18 16 4" fill="none"><circle cx="22" cy="20" r="2" fill="#0E0E10"/><circle cx="28" cy="20" r="2" fill="#0E0E10"/><circle cx="34" cy="20" r="2" fill="#0E0E10"/></svg></span>
+              </div>
+
+              <div class="thread stagger" id="thread" style="--i:1; --rev:1">
+                <div class="thread-in" id="threadIn">
+                  <div class="reply-doc" id="replyDoc">
+                    <p>I looked through the booking form. Guests type their dates by hand right now, which is where most of the bad bookings come from.</p>
+                    <h3>Ready to add the date picker</h3>
+                    <ul>
+                      <li><span><b>Plan:</b> swap the date text box for a calendar.</span></li>
+                      <li><span><b>Also:</b> grey out past dates and days that are fully booked.</span></li>
+                      <li><span><b>Needs:</b> one new package, <code>react-datepicker</code>.</span></li>
+                      <li><span><b>Then:</b> I’ll run the tests and show you the change.</span></li>
+                    </ul>
+                    <p>It’s small and widely used. Okay if I install it?</p>
+                  </div>
+                  <div class="sent-msg">Yes, go ahead</div>
+                  <div class="thinking"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M9.5 4.5A2.5 2.5 0 0 0 7 7v.2A3 3 0 0 0 5 10a3 3 0 0 0 .8 2A3 3 0 0 0 5 14a3 3 0 0 0 2.5 3 2.5 2.5 0 0 0 4.5 1.5V6a2.5 2.5 0 0 0-2.5-1.5Zm5 0A2.5 2.5 0 0 1 17 7v.2a3 3 0 0 1 2 2.8 3 3 0 0 1-.8 2A3 3 0 0 1 19 14a3 3 0 0 1-2.5 3 2.5 2.5 0 0 1-4.5 1.5V6a2.5 2.5 0 0 1 2.5-1.5Z" stroke="#686B6A" stroke-width="1.7" stroke-linejoin="round"/></svg><span class="thinking-text">Thinking</span></div>
+                </div>
+              </div>
+
+              <div class="respond stagger" id="respond" style="--i:2; --rev:0">
+                <span class="respond-field"><span class="respond-text" id="respondText"></span><span class="caret"></span><span class="respond-ph">Respond</span></span>
+                <span class="respond-row">
+                <span class="model-pill">Opus 5.5<svg width="17.6" height="17.6" viewBox="0 0 12 12" fill="none"><path d="M3 4.5L6 7.5L9 4.5" stroke="#686B6A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="respond-btn"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 12.5c-4.7 0-8.5 3.2-8.5 7.2 0 2.1 1.1 4 2.8 5.3l-.8 3.5 3.8-2a9.9 9.9 0 0 0 2.7.4c4.7 0 8.5-3.2 8.5-7.2s-3.8-7.2-8.5-7.2Z" stroke="#141414" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+                <span class="respond-send"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 26V14M15 19L20 14L25 19" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                </span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
  </div>
 </div>
@@ -1659,6 +2136,7 @@ html.embed .chrome, html.embed .hint{ display:none !important; }
   <button data-scene-btn="2">2</button>
   <button data-scene-btn="3">3</button>
   <button data-scene-btn="4">4</button>
+  <button data-scene-btn="5">5</button>
   <span class="sep"></span>
   <span class="lbl">Speed</span>
   <button data-k="2">.5×</button>
@@ -1670,7 +2148,7 @@ html.embed .chrome, html.embed .hint{ display:none !important; }
   <button data-zoom="1" class="on">100%</button>
   <button data-zoom="2">200%</button>
 </div>
-<div class="hint" id="hint">H hide chrome · ⏎ play · T toggle · R reset · 1–4 scene · [ ] speed</div>
+<div class="hint" id="hint">H hide chrome · ⏎ play · T toggle · R reset · 1–5 scene · [ ] speed</div>
 
 <script>
 (function(){
@@ -1684,6 +2162,7 @@ html.embed .chrome, html.embed .hint{ display:none !important; }
   var awy       = document.querySelector('.awy');
   var board3    = document.getElementById('board3');
   var board4    = document.getElementById('board4');
+  var notif     = document.getElementById('notif');
   var chrome    = document.getElementById('chrome');
   var hint      = document.getElementById('hint');
 
@@ -1778,6 +2257,60 @@ html.embed .chrome, html.embed .hint{ display:none !important; }
     }
   }
 
+  /* ---- scene 5 state ----
+     The open height is the thread's, measured, so copy edits can't clip. */
+  var GAP = 105.68;   // 48px on screen, between the newest line and the composer
+  function sizeNotif(){
+    var chat   = document.getElementById('chat');
+    var thread = document.getElementById('thread');
+    var inner  = document.getElementById('threadIn');
+    var reply  = document.getElementById('replyDoc');
+    if (!notif || !chat || !chat.offsetHeight) return;   // hidden scene: nothing to measure
+    var h = reply.offsetHeight + GAP;                     // the reply, then 48px of air
+    thread.style.setProperty('--thread-h', h + 'px');
+    // after sending: scroll so the Thinking line sits GAP above the composer
+    notif.style.setProperty('--scroll', -Math.max(0, inner.offsetHeight + GAP - h) + 'px');
+    notif.style.setProperty('--open-h', (chat.offsetTop + chat.offsetHeight + 32) + 'px');
+  }
+  function unsend(){
+    notif.classList.add('no-anim');
+    notif.classList.remove('sent', 'thinking-on');
+    void notif.offsetHeight;
+    notif.classList.remove('no-anim');
+  }
+
+  /* ---- scene 5 typing ---- */
+  var REPLY    = 'Yes, go ahead';
+  var TYPE_MS  = 38;                     // per letter
+  var respond  = document.getElementById('respond');
+  var respTxt  = document.getElementById('respondText');
+  function setTyped(n){
+    respTxt.textContent = REPLY.slice(0, n);
+    respond.classList.toggle('has-text', n > 0);
+  }
+  function clearTyped(){
+    respond.classList.remove('typing');
+    setTyped(0);
+  }
+  function typeReply(start){
+    at(start, function(){ respond.classList.add('typing'); });
+    for (var i = 1; i <= REPLY.length; i++){
+      (function(n){ at(start + 120 + n * TYPE_MS, function(){ setTyped(n); }); })(i);
+    }
+    return start + 120 + REPLY.length * TYPE_MS;   // when the last letter lands
+  }
+
+  /* ---- scene 5 state ---- */
+  function setChat(next, instant){
+    if (next === 'expanded') sizeNotif();
+    if (instant) notif.classList.add('no-anim');
+    notif.dataset.state = next;
+    if (instant){
+      void notif.offsetHeight;
+      notif.classList.remove('no-anim');
+    }
+  }
+
   /* ---- scene 4 carousel ----
      Track is [c3' c0 c1 c2 c3 c0' c1']. HOME (1) is the real first card;
      LAST (5) is its copy. Travelling onto LAST and then taking up HOME
@@ -1812,6 +2345,10 @@ html.embed .chrome, html.embed .hint{ display:none !important; }
   }
 
   function toggle(){
+    if (scene === '5'){
+      setChat(notif.dataset.state === 'expanded' ? 'collapsed' : 'expanded', false);
+      return;
+    }
     if (scene === '4'){
       nextSlide();
       return;
@@ -1846,6 +2383,25 @@ html.embed .chrome, html.embed .hint{ display:none !important; }
   // frame — no lead-in between hover and motion.
   function play(){
     clearTimers();
+    if (scene === '5'){
+      clearTyped();
+      unsend();
+      setChat('collapsed', true);
+      setChat('expanded', false);
+      var typed = typeReply(400);                       // once the view has settled
+      var send  = typed + 500;                          // a beat on the finished reply, then send
+      at(send, function(){ respond.classList.add('pressed'); });
+      at(send + 120, function(){                        // released: it goes into the thread
+        respond.classList.remove('pressed');
+        clearTyped();
+        notif.classList.add('sent');
+      });
+      at(send + 420, function(){ notif.classList.add('thinking-on'); });   // once the scroll lands
+      var close = send + 420 + 715;                     // let it think for a moment (1100 less 35%)
+      at(close, function(){ setChat('collapsed', false); });
+      at(close + 300, unsend);                          // after the view has faded out
+      return;
+    }
     if (scene === '4'){
       setSlide(HOME, true);
       setSlide(HOME + 1, false);
@@ -1874,6 +2430,7 @@ html.embed .chrome, html.embed .hint{ display:none !important; }
 
   function reset(){
     clearTimers();
+    if (scene === '5'){ clearTyped(); unsend(); setChat('collapsed', true); return; }
     if (scene === '4'){ setSlide(HOME, true); return; }
     if (scene === '3'){ setView('one', true); return; }
     if (scene === '2'){ setPlacement('topleft', true); return; }
@@ -1946,7 +2503,7 @@ html.embed .chrome, html.embed .hint{ display:none !important; }
     if (key === 't'){ toggle(); return; }
     if (key === 'r'){ reset();  return; }
 
-    if (key >= '1' && key <= '4'){
+    if (key >= '1' && key <= '5'){
       var btn = chrome.querySelector('[data-scene-btn="' + key + '"]');
       if (btn) btn.click();
       return;
@@ -1984,7 +2541,11 @@ html.embed .chrome, html.embed .hint{ display:none !important; }
   applyZoom();
   if (document.fonts && document.fonts.ready){
     document.fonts.ready.then(measure);
+    document.fonts.ready.then(sizeNotif);
+    // Inter comes from Google Fonts and can land after 'ready' resolves.
+    document.fonts.addEventListener('loadingdone', sizeNotif);
   }
+  sizeNotif();
   measure();
   setState('expanded', true);
 
@@ -2000,7 +2561,7 @@ html.embed .chrome, html.embed .hint{ display:none !important; }
     applyZoom();
 
     var want = params.get('scene') || '1';
-    if (!/^[1-4]$/.test(want)) want = '1';
+    if (!/^[1-5]$/.test(want)) want = '1';
     var scenes = document.querySelectorAll('.scene');
     for (var i = 0; i < scenes.length; i++){
       scenes[i].classList.toggle('active', scenes[i].dataset.scene === want);
@@ -2008,11 +2569,40 @@ html.embed .chrome, html.embed .hint{ display:none !important; }
     scene = want;
     reset();
 
+    // ?still (scene 5 only): the open chat with the reply typed in, held
+    // still and zoomed to 75% of filling the iframe. For the mobile card,
+    // which has no hover; nothing plays.
+    if (params.has('still') && scene === '5'){
+      root.classList.add('still');
+      var fillStill = function(){
+        notif.classList.add('no-anim');
+        setChat('expanded', true);
+        setTyped(REPLY.length);
+        notif.classList.add('no-anim');
+        // the chat's size on the 960x570 frame, before the preview zoom
+        var BOARD = 0.475 * 0.95625;     // .artboard scale x .notif-line scale
+        var w = notif.offsetWidth  * BOARD;
+        var h = notif.offsetHeight * BOARD;
+        // The window stays 66% of the card wide (.88 fit, less 25%), and the
+        // chat is laid out 15% narrower (html.still), so this zoom makes its
+        // text 15% larger. Never taller than the card allows.
+        zoom = String(Math.min(0.66 * window.innerWidth / w, 0.92 * window.innerHeight / h));
+        applyZoom();
+      };
+      fillStill();
+      window.addEventListener('resize', fillStill);
+      if (document.fonts){
+        document.fonts.ready.then(fillStill);
+        document.fonts.addEventListener('loadingdone', fillStill);
+      }
+      return;
+    }
+
     // Plays once per hover. A hover mid-run is ignored, so the sequence
     // always finishes cleanly; leaving early lets it finish too. Each run
     // ends back on its first frame, ready for the next hover.
     // RUN_MS = last cue + its transition, so the lock lifts once settled.
-    var RUN_MS  = { '1': 1100, '2': 2620, '3': 1000, '4': 4200 };   // last cue + 300ms
+    var RUN_MS  = { '1': 1100, '2': 2620, '3': 1000, '4': 4200, '5': 2965 };   // 5: typed (1014) + 500 + 420 + 715 thinking + 300 close
     var running = false;
     function trigger(){
       if (running) return;

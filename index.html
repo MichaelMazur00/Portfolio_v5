@@ -395,6 +395,68 @@
       pointer-events: none;
     }
 
+    /* Relay's mobile card: a still of the desktop animation's resting
+       state, the iOS dark-mode banner. Shown only by the 600px block. */
+    .mobile-push {
+      display: none;
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      top: 50%;
+      transform: translateY(-50%);
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: #1E1E1F;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+        0 8px 4px rgba(12, 12, 13, 0.1),
+        0 2px 1px rgba(12, 12, 13, 0.05);
+      font-family: -apple-system, "SF Pro Text", BlinkMacSystemFont, system-ui, sans-serif;
+      color: #FFFFFF;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mobile-push-icon {
+      flex: 0 0 auto;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .mobile-push-icon svg { display: block; width: 100%; height: 100%; }
+    .mobile-push-text { flex: 1 1 auto; min-width: 0; }
+    .mobile-push-title {
+      font-size: 14px;
+      line-height: 18px;
+      font-weight: 600;
+      letter-spacing: -0.15px;
+    }
+    .mobile-push-body {
+      font-size: 12px;
+      line-height: 16px;
+      letter-spacing: -0.15px;
+    }
+    .mobile-push-time {
+      flex: 0 0 auto;
+      font-size: 12px;
+      line-height: 18px;
+      color: rgba(235, 235, 245, 0.6);
+    }
+
+    /* Relay's mobile still: the animation page in ?still mode. Same box as
+       the desktop iframe; shown only by the 600px block. */
+    .project-card-media iframe.card-animation-still {
+      display: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      pointer-events: none;
+    }
+
     /* Mobile-only card image. Desktop gets a 1x1 placeholder (no download)
        and keeps it hidden; the 600px block below shows it. */
     .project-card-media .mobile-card-image img {
@@ -460,6 +522,11 @@
     /* Figma 777:7906 */
     .project-card[data-case-study="onboarding"] .project-card-media {
       --card-bg: linear-gradient(56.56deg, #0D1738 1.51%, #E3CAD3 98.82%);
+    }
+
+    /* Relay: greys, lit from the bottom right */
+    .project-card[data-case-study="relay"] .project-card-media {
+      --card-bg: linear-gradient(123.44deg, #151618 26.5%, #4A4C50 98.82%);
     }
 
     /* Smooth cover image to video transitions with GPU acceleration */
@@ -1742,7 +1809,7 @@
         transform: none !important;
       }
 
-      /* Mobile card order follows the HTML: onboarding, platform experience, Away */
+      /* Mobile card order follows the HTML: onboarding, Relay, platform experience, Away */
 
       /* Mobile crops are all 1500x1800, so one height covers every card. */
       .project-card {
@@ -1785,6 +1852,16 @@
       .project-card-media iframe.card-animation {
         display: none;
       }
+
+      /* Relay: the dark gradient always shows (no white-page dimming),
+         with the open chat held still on it. (.mobile-push, the banner-only
+         version, is kept but not shown.) */
+      .project-card[data-case-study="relay"] .project-card-media::before {
+        opacity: 1 !important;
+      }
+      .project-card[data-case-study="relay"] iframe.card-animation-still {
+        display: block;
+      }
     }
 
   </style>
@@ -1817,6 +1894,23 @@
             <source media="(max-width: 600px)" srcset="images/onboarding-card-mobile.jpg" />
             <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Onboarding" />
           </picture>
+        </div>
+      </div>
+
+      <div class="project-card page-animate-media" data-case-study="relay">
+        <div class="project-card-media">
+          <iframe class="card-animation" src="card-animations/card-animations.html?embed&scene=5" title="Relay notification animation" tabindex="-1" aria-hidden="true"></iframe>
+          <!-- Mobile: the open chat, held still (no hover on phones) -->
+          <iframe class="card-animation-still" src="card-animations/card-animations.html?embed&scene=5&still" loading="lazy" title="Relay agent chat" tabindex="-1" aria-hidden="true"></iframe>
+          <!-- Mobile: no image, just the dark gradient and the resting push notification -->
+          <div class="mobile-push" role="img" aria-label="Relay push notification: Agent needs your attention. Allow Claude to install react-datepicker">
+            <div class="mobile-push-icon"><svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"><rect width="1024" height="1024" fill="#0E0F11"/><path d="M272 370L412 250H752L662 370H392V775L272 737Z" fill="#FFFFFF"/></svg></div>
+            <div class="mobile-push-text">
+              <div class="mobile-push-title">Agent needs your attention</div>
+              <div class="mobile-push-body">Allow Claude to install <span style="white-space:nowrap">react-datepicker</span></div>
+            </div>
+            <div class="mobile-push-time">now</div>
+          </div>
         </div>
       </div>
 
