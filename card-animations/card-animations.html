@@ -1078,29 +1078,28 @@ body{
   flex:0 0 828px;
   width:828px;
   height:136px;
-  background:#FFFFFF;
+  background:#1E1E1F;       /* the banner; turns white as it opens (see MOTION) */
   border-radius:35.23px;    /* 16px on screen: 16 / (.475 x .95625) */
   overflow:hidden;
   isolation:isolate;        /* the dark layer stays under the content */
   box-shadow:
-    inset 0 0 0 1.75px rgba(0,0,0,0.06),
     0 16px 8px rgba(12,12,13,0.1),
     0 4px 2px rgba(12,12,13,0.05);
 }
 .notif[data-state="expanded"]{ height:var(--open-h, 900px); }
 
-/* The banner's dark-mode surface, over the white chat surface; it
-   fades as the card opens, so the banner becomes the agent view. */
+/* The banner's hairline. The dark surface is the card's own background
+   (a layer over white left a light fringe at the rounded edge); this
+   layer only draws the edge, and fades with the dark as it opens. */
 .notif::before{
   content:'';
   position:absolute;
   inset:0;
   z-index:-1;
   border-radius:inherit;
-  background:#1E1E1F;
-  /* iOS dark-mode banner edge: a light hairline (white at 4%), drawn
+  /* iOS dark-mode banner edge: a light hairline (white at 2%), drawn
      2.2px here so it renders at ~1px on the 960 card */
-  box-shadow:inset 0 0 0 2.2px rgba(255,255,255,0.04);
+  box-shadow:inset 0 0 0 2.2px #3A3A3C;   /* a dark grey rim (iOS dark separator grey) */
 }
 
 /* --- the push: iOS banner type, the app's own icon --- */
@@ -1407,7 +1406,10 @@ html.still .notif{ flex-basis:720px; width:720px; }
 
 /* ---- collapsing (also the resting state) ---- */
 .notif[data-state="collapsed"]{
-  transition: height calc(260ms * var(--k)) var(--e-sheet) calc(40ms * var(--k));
+  background-color:#1E1E1F;
+  transition:
+    height           calc(260ms * var(--k)) var(--e-sheet) calc(40ms * var(--k)),
+    background-color calc(260ms * var(--k)) var(--e-sheet) calc(40ms * var(--k));
 }
 .notif[data-state="collapsed"]::before{
   opacity:1;
@@ -1430,7 +1432,10 @@ html.still .notif{ flex-basis:720px; width:720px; }
 
 /* ---- expanding ---- */
 .notif[data-state="expanded"]{
-  transition: height calc(270ms * var(--k)) var(--e-sheet) calc(30ms * var(--k));
+  background-color:#FFFFFF;
+  transition:
+    height           calc(270ms * var(--k)) var(--e-sheet) calc(30ms * var(--k)),
+    background-color calc(270ms * var(--k)) var(--e-sheet) calc(30ms * var(--k));
 }
 .notif[data-state="expanded"]::before{
   opacity:0;

@@ -218,6 +218,13 @@
     }
     .placeholder-block { margin-top: 40px; background: #f6f6f4; border-radius: 24px; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; color: #8a8a8a; font-size: 16px; }
     @media (max-width: 768px) { .placeholder-block { border-radius: 16px; aspect-ratio: 4/3; } }
+    /* Captioned slots, as the other case studies' videos are laid out */
+    .video-block { margin: 40px 0 0; }
+    .video-block + .video-block { margin-top: 64px; }
+    .video-block .placeholder-block { margin-top: 0; }
+    .video-caption { font-size: 14px; font-weight: 300; line-height: 1.6; color: rgba(0,0,0,0.65); margin-top: 12px; }
+    .title-break { display: none; }
+    @media (max-width: 768px) { .title-break { display: inline; } }
   </style>
 </head>
 <body>
@@ -226,18 +233,31 @@
   <a href="../../index.html" class="back-btn">&lt; Back</a>
 
   <div class="case-study-header">
-    <h1 class="case-study-title">Relay</h1>
+    <h1 class="case-study-title">Steering<br class="title-break" /> coding agents</h1>
     <div class="header-cols">
-      <p class="case-study-desc">Case study coming soon. Placeholder description for the Relay project.</p>
+      <p class="case-study-desc">Designed and built Relay, an iPhone app that pairs with your agents. Relay supports agents started from anywhere: a desktop app, your terminal, or your phone. Currently building towards a Q1 2027 alpha release.</p>
       <div class="meta-table">
-        <div class="meta-row"><span class="meta-label">Role</span><span class="meta-value">Product Designer</span></div>
-        <div class="meta-row"><span class="meta-label">Timeline</span><span class="meta-value">TBD</span></div>
-        <div class="meta-row"><span class="meta-label">Team(s)</span><span class="meta-value">TBD</span></div>
+        <div class="meta-row"><span class="meta-label">Role</span><span class="meta-value">Designer &amp; developer</span></div>
+        <div class="meta-row"><span class="meta-label">Timeline</span><span class="meta-value">2026-present</span></div>
+        <div class="meta-row"><span class="meta-label">Team(s)</span><span class="meta-value">Independent project</span></div>
       </div>
     </div>
   </div>
 
-  <div class="placeholder-block">Visuals coming soon</div>
+  <figure class="video-block">
+    <div class="placeholder-block">Visuals coming soon</div>
+    <figcaption class="video-caption">Get a push the moment an agent needs your input.</figcaption>
+  </figure>
+
+  <figure class="video-block">
+    <div class="placeholder-block">Visuals coming soon</div>
+    <figcaption class="video-caption">Answer, approve, or redirect an agent from your phone.</figcaption>
+  </figure>
+
+  <figure class="video-block">
+    <div class="placeholder-block">Visuals coming soon</div>
+    <figcaption class="video-caption">See every agent working across your repos, local or cloud, in one place.</figcaption>
+  </figure>
 </div>
 
 <script>
